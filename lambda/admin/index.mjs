@@ -9,7 +9,7 @@ import { createPaymentLink, getPaymentLinks, deactivatePaymentLink } from "./pay
 import { createCheckoutSession } from "./checkout.mjs";
 import { validateProduct } from "../shared/validate.mjs";
 import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
-import { buildShippingNotificationEmail } from "../webhook/emails.mjs";
+import { buildShippingNotificationEmail } from "../shared/emails.mjs";
 
 const ses = new SESClient({ region: process.env.AWS_REGION || "eu-west-2" });
 const SENDER_EMAIL = process.env.SENDER_EMAIL || "noreply@cosyloops.com";

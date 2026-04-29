@@ -5,7 +5,7 @@ import { db } from "../shared/firebase-admin.mjs";
 import {
   buildOrderConfirmationEmail,
   buildAdminNotificationEmail,
-} from "./emails.mjs";
+} from "../shared/emails.mjs";
 
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
 const SENDER_EMAIL = process.env.SENDER_EMAIL || "noreply@cosyloops.com";
