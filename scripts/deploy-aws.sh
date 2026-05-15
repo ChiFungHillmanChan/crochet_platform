@@ -57,7 +57,7 @@ aws lambda get-function --function-name "$WEBHOOK_FUNCTION" --region "$REGION" >
     --region "$REGION" > /dev/null || \
   aws lambda create-function \
     --function-name "$WEBHOOK_FUNCTION" \
-    --runtime nodejs20.x \
+    --runtime nodejs22.x \
     --handler index.handler \
     --role "$ROLE_ARN" \
     --zip-file "fileb://$WEBHOOK_DIR/webhook.zip" \
@@ -88,7 +88,7 @@ aws lambda get-function --function-name "$ADMIN_FUNCTION" --region "$REGION" > /
     --region "$REGION" > /dev/null || \
   aws lambda create-function \
     --function-name "$ADMIN_FUNCTION" \
-    --runtime nodejs20.x \
+    --runtime nodejs22.x \
     --handler index.handler \
     --role "$ROLE_ARN" \
     --zip-file "fileb://$ADMIN_DIR/admin.zip" \

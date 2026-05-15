@@ -5,7 +5,9 @@ export async function verifyToken(event) {
   const token = authHeader.replace("Bearer ", "");
   if (!token) return null;
   try {
-    return await firebaseAuth.verifyIdToken(token);
+    const decoded = await firebaseAuth.verifyIdToken(token, true);
+    if (!decoded.email || decoded.email_verified !== true) return null;
+    return decoded;
   } catch {
     return null;
   }
