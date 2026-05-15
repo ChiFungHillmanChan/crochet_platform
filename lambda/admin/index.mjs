@@ -146,10 +146,14 @@ const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm"];
 const ALLOWED_MEDIA_TYPES = [...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYPES];
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
+const DANGEROUS_EXTENSION_RE = /\.(html?|svg|xml|js|mjs|cjs|wasm|json|exe|sh|bat)$/i;
 
 async function getUploadUrl(body, origin, userEmail) {
   const { filename, contentType, productSlug, mediaType } = body;
   if (!filename) return error(400, "Filename required", origin);
+  if (DANGEROUS_EXTENSION_RE.test(filename)) {
+    return error(400, "File extension not allowed", origin);
+  }
 
   const isVideo = mediaType === "videos" || contentType?.startsWith("video/");
   const allowedTypes = isVideo ? ALLOWED_MEDIA_TYPES : ALLOWED_IMAGE_TYPES;
@@ -175,6 +179,7 @@ async function getUploadUrl(body, origin, userEmail) {
     Bucket: R2_BUCKET_NAME,
     Key: key,
     ContentType: contentType || "image/jpeg",
+    ContentDisposition: `inline; filename="${sanitised}"`,
   });
 
   const uploadUrl = await getSignedUrl(getR2Client(), command, {

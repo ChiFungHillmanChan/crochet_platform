@@ -232,7 +232,9 @@ async function handleCheckoutCompleted(session) {
 
 export async function handler(event) {
   const sigHeader = event.headers?.["stripe-signature"] || "";
-  const body = event.body || "";
+  const body = event.isBase64Encoded
+    ? Buffer.from(event.body || "", "base64").toString("utf8")
+    : (event.body || "");
 
   if (!verifyStripeSignature(body, sigHeader)) {
     return { statusCode: 403, body: JSON.stringify({ error: "Invalid signature" }) };
@@ -243,6 +245,11 @@ export async function handler(event) {
     stripeEvent = JSON.parse(body);
   } catch {
     return { statusCode: 400, body: JSON.stringify({ error: "Invalid JSON body" }) };
+  }
+
+  // Reject Stripe test-mode events in production. Set ALLOW_TEST_EVENTS=true in non-prod.
+  if (process.env.ALLOW_TEST_EVENTS !== "true" && stripeEvent.livemode !== true) {
+    return { statusCode: 400, body: JSON.stringify({ error: "Test events rejected" }) };
   }
 
   // Deduplication check

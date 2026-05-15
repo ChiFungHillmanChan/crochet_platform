@@ -38,6 +38,37 @@ export function validateProduct(body, isUpdate = false) {
   if (body.images !== undefined) {
     if (!Array.isArray(body.images) || body.images.length > 20) {
       errors.push("Images must be an array with max 20 items");
+    } else {
+      for (const [i, url] of body.images.entries()) {
+        if (typeof url !== "string" || !/^https:\/\//i.test(url)) {
+          errors.push(`Image ${i} must be an https:// URL`);
+        }
+      }
+    }
+  }
+
+  if (body.media !== undefined) {
+    if (!Array.isArray(body.media) || body.media.length > 30) {
+      errors.push("Media must be an array with max 30 items");
+    } else {
+      const VALID_MEDIA_TYPES = ["image", "video", "youtube", "vimeo"];
+      for (const [i, item] of body.media.entries()) {
+        if (!item || typeof item !== "object") {
+          errors.push(`Media item ${i} must be an object`);
+          continue;
+        }
+        if (!VALID_MEDIA_TYPES.includes(item.type)) {
+          errors.push(`Media item ${i} has invalid type`);
+        }
+        if (typeof item.url !== "string" || !/^https:\/\//i.test(item.url)) {
+          errors.push(`Media item ${i} url must be an https:// URL`);
+        }
+        if (item.thumbnailUrl !== undefined && item.thumbnailUrl !== null) {
+          if (typeof item.thumbnailUrl !== "string" || !/^https:\/\//i.test(item.thumbnailUrl)) {
+            errors.push(`Media item ${i} thumbnailUrl must be an https:// URL`);
+          }
+        }
+      }
     }
   }
 
